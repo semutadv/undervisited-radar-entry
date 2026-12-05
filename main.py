@@ -241,9 +241,22 @@ def rank_snapshot(snapshot):
     return picks
 
 
+def resolve_dirs():
+    """The grader names the case directories in the environment
+    (MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR; in its container they are
+    /input and /output). Fall back to those paths, then to ./input and
+    ./output beside the working directory, for local runs."""
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR") or ""
+    if not os.path.isdir(in_dir):
+        in_dir = "/input" if os.path.isdir("/input") else "input"
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or ""
+    if not out_dir:
+        out_dir = "/output" if os.path.isdir("/output") else "output"
+    return in_dir, out_dir
+
+
 def main():
-    in_dir = "/input" if os.path.isdir("/input") else "input"
-    out_dir = "/output" if os.path.isdir("/output") else "output"
+    in_dir, out_dir = resolve_dirs()
     if not os.path.isdir(in_dir):
         return
     os.makedirs(out_dir, exist_ok=True)
